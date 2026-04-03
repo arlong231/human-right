@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인권 구제 기관 찾기 🏛️</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1830;
+    --surface2: #242240;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --text: #fffffe;
+    --text-muted: #a7a9be;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 배경 파티클 ── */
+  #bg-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+
+  /* ── 레이아웃 ── */
+  #app {
+    position: relative; z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ── 헤더 ── */
+  .header {
+    text-align: center;
+    padding: 32px 0 24px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent4), #a56bff);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(26px, 6vw, 40px);
+    line-height: 1.2;
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* ── 진행 표시 ── */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 99px;
+    height: 8px;
+    margin: 20px 0 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent4), var(--accent1));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* ── 라운드 뱃지 ── */
+  .round-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .round-badge {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: 99px;
+    letter-spacing: 1px;
+  }
+  .r1 { background: linear-gradient(135deg, #4d96ff, #6bcb77); }
+  .r2 { background: linear-gradient(135deg, #ffd93d, #ff6b6b); }
+  .r3 { background: linear-gradient(135deg, #a56bff, #ff6b6b); }
+  .round-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  /* ── 카드 ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.15); }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .question-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+  .case-box {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent4);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+    color: #d0d2e8;
+  }
+
+  /* ── 선택지 ── */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .options.single { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    background: var(--surface2);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    line-height: 1.5;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent4);
+    background: rgba(77,150,255,0.12);
+    transform: translateY(-1px);
+  }
+  .opt-btn.correct {
+    border-color: var(--accent3);
+    background: rgba(107,203,119,0.15);
+    color: var(--accent3);
+  }
+  .opt-btn.wrong {
+    border-color: var(--accent1);
+    background: rgba(255,107,107,0.12);
+    color: var(--accent1);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── 빈칸 입력 ── */
+  .blank-input {
+    background: var(--surface2);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .blank-input:focus { border-color: var(--accent4); }
+  .blank-input.correct { border-color: var(--accent3); background: rgba(107,203,119,0.1); }
+  .blank-input.wrong { border-color: var(--accent1); background: rgba(255,107,107,0.1); }
+
+  .submit-btn {
+    margin-top: 12px;
+    background: linear-gradient(135deg, var(--accent4), #a56bff);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── 매칭 드래그 ── */
+  .match-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .match-col-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .match-item {
+    background: var(--surface2);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    cursor: grab;
+    user-select: none;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+  .match-item:hover { border-color: var(--accent2); }
+  .match-item.dragging { opacity: 0.4; }
+  .match-slot {
+    background: rgba(255,255,255,0.03);
+    border: 2px dashed rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    min-height: 52px;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+    position: relative;
+  }
+  .match-slot.over { border-color: var(--accent4); background: rgba(77,150,255,0.08); }
+  .match-slot.filled { border-style: solid; }
+  .match-slot.correct { border-color: var(--accent3); background: rgba(107,203,119,0.12); }
+  .match-slot.wrong { border-color: var(--accent1); background: rgba(255,107,107,0.1); }
+
+  /* ── 피드백 ── */
+  .feedback {
+    margin-top: 14px;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: rgba(107,203,119,0.1);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+  }
+  .feedback.ng {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid var(--accent1);
+    color: #ffaaaa;
+  }
+
+  /* ── 점수 칩 ── */
+  .score-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .score-chip {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 99px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .score-chip span { color: var(--accent2); }
+
+  /* ── 네비게이션 버튼 ── */
+  .nav-btn {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #111;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 16px 36px;
+    cursor: pointer;
+    display: block;
+    margin: 28px auto 0;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 24px rgba(255,107,107,0.3);
+  }
+  .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,107,107,0.4); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; transform: none; box-shadow: none; }
+
+  /* ── 최종 화면 ── */
+  #final-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 0;
+  }
+  .final-emoji { font-size: 72px; margin-bottom: 16px; }
+  .final-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 32px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .final-grade {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+  .final-scores {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .final-score-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .final-score-box .num {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 36px;
+    background: linear-gradient(135deg, var(--accent4), #a56bff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .final-score-box .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ── 구글폼 영역 ── */
+  .form-section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-top: 32px;
+    border: 1px solid rgba(255,255,255,0.08);
+    text-align: left;
+  }
+  .form-section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-row { margin-bottom: 14px; }
+  .form-row label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .form-row input {
+    background: var(--surface2);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-row input:focus { border-color: var(--accent4); }
+  .submit-final-btn {
+    background: linear-gradient(135deg, var(--accent3), var(--accent4));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 16px 40px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 4px 24px rgba(107,203,119,0.3);
+  }
+  .submit-final-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-final-btn:disabled { opacity: 0.4; cursor: default; }
+  .submit-done {
+    text-align: center;
+    color: var(--accent3);
+    font-weight: 700;
+    padding: 16px;
+    display: none;
+  }
+
+  /* ── 타이머 ── */
+  .timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  /* ── confetti canvas ── */
+  #confetti-canvas {
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  }
+
+  /* ── 정답 하이라이트 텍스트 ── */
+  .hl { color: var(--accent2); font-weight: 900; }
+
+  /* ── 반응형 ── */
+  @media (max-width: 520px) {
+    .options { grid-template-columns: 1fr; }
+    .match-area { grid-template-columns: 1fr; }
+    .final-scores { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="app">
+  <div class="header">
+    <div class="header-badge">사회 · 중3 · 인권과 헌법</div>
+    <h1>인권 구제 기관 찾기 🏛️</h1>
+    <p>3라운드 · 10분 완성 · 틀려도 괜찮아, 반복이 실력이야!</p>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+    <div class="score-row" style="margin:0;">
+      <div class="score-chip">총점 <span id="total-score">0</span>점</div>
+      <div class="score-chip">연속정답 <span id="combo">0</span>🔥</div>
+    </div>
+    <div class="timer">⏱ <span id="timer-display">00:00</span></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label">
+    <span id="progress-text">0 / 15 문제</span>
+    <span id="round-label">라운드 1</span>
+  </div>
+
+  <!-- ======= ROUND 1 ======= -->
+  <div id="round1">
+    <div class="round-header">
+      <div class="round-badge r1">ROUND 1</div>
+      <div class="round-title">4지선다 — 개념 첫 인출</div>
+    </div>
+    <div id="r1-questions"></div>
+    <button class="nav-btn" id="r1-next" disabled onclick="startRound2()">라운드 2 시작 →</button>
+  </div>
+
+  <!-- ======= ROUND 2 ======= -->
+  <div id="round2" style="display:none;">
+    <div class="round-header">
+      <div class="round-badge r2">ROUND 2</div>
+      <div class="round-title">빈칸 완성 — 보기 없이 직접 쓰기</div>
+    </div>
+    <div id="r2-questions"></div>
+    <button class="nav-btn" id="r2-next" disabled onclick="startRound3()">라운드 3 시작 →</button>
+  </div>
+
+  <!-- ======= ROUND 3 ======= -->
+  <div id="round3" style="display:none;">
+    <div class="round-header">
+      <div class="round-badge r3">ROUND 3</div>
+      <div class="round-title">사례 분류 — 매칭으로 마무리</div>
+    </div>
+    <div id="r3-questions"></div>
+    <button class="nav-btn" id="r3-next" disabled onclick="showFinal()">최종 결과 보기 🎉</button>
+  </div>
+
+  <!-- ======= FINAL ======= -->
+  <div id="final-screen">
+    <div class="final-emoji" id="final-emoji">🏆</div>
+    <div class="final-title" id="final-title">완벽해!</div>
+    <div class="final-grade" id="final-grade"></div>
+    <div class="final-scores">
+      <div class="final-score-box">
+        <div class="num" id="f-total">0</div>
+        <div class="lbl">총점</div>
+      </div>
+      <div class="final-score-box">
+        <div class="num" id="f-time">0:00</div>
+        <div class="lbl">소요 시간</div>
+      </div>
+      <div class="final-score-box">
+        <div class="num" id="f-max-combo">0</div>
+        <div class="lbl">최고 콤보 🔥</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>📋 결과 제출하기</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">선생님께 결과를 제출해야 숙제 완료! 이름과 학번을 입력하고 제출 버튼을 눌러줘.</p>
+      <div class="form-row">
+        <label>이름</label>
+        <input type="text" id="student-name" placeholder="홍길동">
+      </div>
+      <div class="form-row">
+        <label>학번</label>
+        <input type="text" id="student-id" placeholder="예: 3101">
+      </div>
+      <button class="submit-final-btn" onclick="submitResult()">✅ 결과 제출하기</button>
+      <div class="submit-done" id="submit-done">
+        🎉 제출 완료! 수고했어! 선생님이 확인할 거야.
+      </div>
+      <p style="font-size:11px; color:var(--text-muted); margin-top:12px; text-align:center;">
+        ※ 제출하면 선생님 구글 시트에 자동으로 기록돼요.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// 👉 선생님: 아래 URL을 실제 구글 폼 URL로 교체하세요
+// ════════════════════════════════════════════
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwzLYUohraCwwZmp-0gLpY8AsbFKUoe3SxjJBdXXAACw8bB3Yw3EkwQZNcsLXJOv8wW/exec";
+// ════════════════════════════════════════════
+
+// ── 상태 ──
+let totalScore = 0;
+let combo = 0;
+let maxCombo = 0;
+let startTime = Date.now();
+let timerInterval;
+let totalAnswered = 0;
+const TOTAL_Q = 15;
+
+// R1 진행 추적
+let r1Done = 0; const R1_TOTAL = 7;
+let r2Done = 0; const R2_TOTAL = 4;
+let r3Done = 0; const R3_TOTAL = 4;
+
+// ── 타이머 ──
+function startTimer() {
+  timerInterval = setInterval(() => {
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+function getElapsedStr() {
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}분 ${s}초`;
+}
+
+// ── 점수 업데이트 ──
+function addScore(pts) {
+  totalScore += pts;
+  combo++;
+  if (combo > maxCombo) maxCombo = combo;
+  document.getElementById('total-score').textContent = totalScore;
+  document.getElementById('combo').textContent = combo;
+  updateProgress();
+}
+function wrongAnswer() {
+  combo = 0;
+  document.getElementById('combo').textContent = combo;
+  updateProgress();
+}
+function updateProgress() {
+  totalAnswered++;
+  const pct = Math.round((totalAnswered / TOTAL_Q) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${totalAnswered} / ${TOTAL_Q} 문제`;
+}
+
+// ════════════════════════════════════════════
+// ROUND 1 — 4지선다 (7문제)
+// ════════════════════════════════════════════
+const r1data = [
+  {
+    num: 1,
+    q: "헌법 제37조 2항에서 기본권을 제한할 수 있는 3가지 이유가 아닌 것은?",
+    opts: ["국가 안전 보장", "공공복리", "질서 유지", "개인의 행복 추구"],
+    ans: 3,
+    exp: "헌법 제37조 2항의 3가지 제한 사유는 <span class='hl'>국가 안전 보장, 질서 유지, 공공복리</span>야. '개인의 행복 추구'는 오히려 기본권 보장의 이유지, 제한 이유가 아니야!"
+  },
+  {
+    num: 2,
+    q: "군사 보호 시설 구역의 출입·촬영을 제한하는 것은 어떤 이유의 기본권 제한일까?",
+    opts: ["공공복리", "질서 유지", "국가 안전 보장", "사생활 보호"],
+    ans: 2,
+    exp: "<span class='hl'>국가 안전 보장</span>! 군사 시설 보호는 국가의 안전과 직결되기 때문이야."
+  },
+  {
+    num: 3,
+    q: "교통 신호 위반·무단 횡단 금지는 어떤 이유의 기본권 제한일까?",
+    opts: ["국가 안전 보장", "공공복리", "질서 유지", "표현의 자유 제한"],
+    ans: 2,
+    exp: "<span class='hl'>질서 유지</span>! 교통 규칙은 사회 질서를 유지하기 위한 제한이야."
+  },
+  {
+    num: 4,
+    q: "개발 제한 구역(그린벨트) 설정은 어떤 이유의 기본권 제한일까?",
+    opts: ["국가 안전 보장", "질서 유지", "공공복리", "환경권 보장"],
+    ans: 2,
+    exp: "<span class='hl'>공공복리</span>! 그린벨트는 환경 보전이라는 공익(공공의 이익)을 위한 제한이야."
+  },
+  {
+    num: 5,
+    q: "국가 기관이나 제삼자로부터 차별·인권 침해를 당했을 때 진정하면 조사 후 시정을 '권고'하는 곳은?",
+    opts: ["법원", "국가인권위원회", "국민권익위원회", "헌법재판소"],
+    ans: 1,
+    exp: "<span class='hl'>국가인권위원회</span>! '권고'가 핵심 키워드야. 재판이 아니라 조사 후 권고를 내리는 행정 기관이야."
+  },
+  {
+    num: 6,
+    q: "행정 기관의 잘못된 처분으로 억울한 고충이 생겼을 때 불합리한 제도를 개선해 주는 곳은?",
+    opts: ["국가인권위원회", "헌법재판소", "국민권익위원회", "법원"],
+    ans: 2,
+    exp: "<span class='hl'>국민권익위원회</span>! 행정 처분의 고충 처리 + 제도 개선이 핵심이야. 국가인권위원회와 헷갈리지 말자!"
+  },
+  {
+    num: 7,
+    q: "국가 기관이나 법률 자체에 의해 기본권이 침해되었을 때 국민이 직접 청구하는 심판은?",
+    opts: ["행정 소송", "민사 소송", "헌법 소원 심판", "형사 재판"],
+    ans: 2,
+    exp: "<span class='hl'>헌법 소원 심판</span>! 헌법재판소에 청구하며, 법률 자체가 잘못됐을 때 국민이 직접 문을 두드릴 수 있어."
+  }
+];
+
+function buildRound1() {
+  const wrap = document.getElementById('r1-questions');
+  r1data.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = `r1q${i}`;
+    card.innerHTML = `
+      <div class="question-num">문제 ${item.num} / 7</div>
+      <div class="question-text">${item.q}</div>
+      <div class="options" id="r1opts${i}">
+        ${item.opts.map((o, j) => `<button class="opt-btn" onclick="checkR1(${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div class="feedback" id="r1fb${i}"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function checkR1(qi, chosen) {
+  const item = r1data[qi];
+  const optBtns = document.querySelectorAll(`#r1opts${qi} .opt-btn`);
+  const fb = document.getElementById(`r1fb${qi}`);
+  optBtns.forEach(b => b.disabled = true);
+  if (chosen === item.ans) {
+    optBtns[chosen].classList.add('correct');
+    fb.innerHTML = `✅ 정답! ${item.exp}`;
+    fb.className = 'feedback show ok';
+    addScore(10);
+    r1Done++;
+    miniConfetti();
+  } else {
+    optBtns[chosen].classList.add('wrong');
+    optBtns[item.ans].classList.add('correct');
+    fb.innerHTML = `❌ 오답! 정답은 <strong>${item.opts[item.ans]}</strong>이야.<br>${item.exp}`;
+    fb.className = 'feedback show ng';
+    wrongAnswer();
+    r1Done++;
+  }
+  if (r1Done === R1_TOTAL) {
+    document.getElementById('r1-next').disabled = false;
+  }
+}
+
+// ════════════════════════════════════════════
+// ROUND 2 — 빈칸 완성 (4문제)
+// ════════════════════════════════════════════
+const r2data = [
+  {
+    num: 8,
+    q: "헌법 제37조 2항 빈칸 완성",
+    template: "국민의 모든 자유와 권리는 [①], [②] 또는 [③]를 위하여 필요한 경우에 한하여 <strong>법률</strong>로써 제한할 수 있으며, 제한하는 경우에도 [④]와 [⑤]의 본질적인 내용은 침해할 수 없다.",
+    blanks: [
+      { label: "① 첫 번째 이유", ans: ["국가안전보장", "국가 안전 보장", "안전보장"], hint: "국가 ___ 보장" },
+      { label: "② 두 번째 이유", ans: ["질서유지", "질서 유지"], hint: "사회 ___ 유지" },
+      { label: "③ 세 번째 이유", ans: ["공공복리", "공공 복리"], hint: "공공의 이익" },
+      { label: "④ 본질적 내용 침해 금지 ①", ans: ["자유", "자유권"], hint: "자__" },
+      { label: "⑤ 본질적 내용 침해 금지 ②", ans: ["권리", "기본권"], hint: "권__" }
+    ]
+  },
+  {
+    num: 9,
+    q: "차별·인권 침해 → 어느 기관에 진정할까?",
+    template: "국가 기관이나 제삼자로부터 차별 등 인권을 침해당했을 때는 [①]에 진정하면 조사 후 시정을 '권고'받을 수 있어.",
+    blanks: [
+      { label: "① 기관명", ans: ["국가인권위원회", "인권위원회", "인권위"], hint: "국가_____위원회" }
+    ]
+  },
+  {
+    num: 10,
+    q: "억울한 행정 처분 → 어느 기관에 민원을 낼까?",
+    template: "행정 기관의 잘못된 처분으로 억울한 고충이 생겼을 때는 [①]에 민원을 제기하여 불합리한 제도 개선을 요청할 수 있어.",
+    blanks: [
+      { label: "① 기관명", ans: ["국민권익위원회", "권익위원회", "권익위"], hint: "국민_____위원회" }
+    ]
+  },
+  {
+    num: 11,
+    q: "법률 자체가 기본권을 침해할 때 → 어떤 심판을 청구할까?",
+    template: "국가 기관이나 법률 자체에 의해 기본권이 침해되었을 때 국민이 [①]재판소에 직접 '[②] 심판'을 청구할 수 있어.",
+    blanks: [
+      { label: "① 재판소 이름", ans: ["헌법", "헌법재판소"], hint: "헌__재판소" },
+      { label: "② 심판 이름", ans: ["헌법소원", "헌법 소원"], hint: "헌법___" }
+    ]
+  }
+];
+
+function buildRound2() {
+  const wrap = document.getElementById('r2-questions');
+  r2data.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="question-num">문제 ${item.num} / 15</div>
+      <div class="question-text">${item.q}</div>
+      <div class="case-box">${item.template}</div>
+      ${item.blanks.map((b, j) => `
+        <div class="form-row" style="margin-bottom:10px;">
+          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">${b.label} <span style="color:var(--accent4);">[힌트: ${b.hint}]</span></label>
+          <input class="blank-input" id="r2i${i}_${j}" placeholder="답을 입력하세요" onkeydown="if(event.key==='Enter') checkR2Single(${i},${j})">
+        </div>
+      `).join('')}
+      <button class="submit-btn" onclick="checkR2(${i})">확인하기</button>
+      <div class="feedback" id="r2fb${i}"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function checkR2Single(qi, bi) { /* enter per field — handled by checkR2 */ }
+
+function checkR2(qi) {
+  const item = r2data[qi];
+  let allCorrect = true;
+  let wrongList = [];
+  item.blanks.forEach((b, j) => {
+    const inp = document.getElementById(`r2i${qi}_${j}`);
+    inp.disabled = true;
+    const val = inp.value.trim().replace(/\s/g, '');
+    const correct = b.ans.some(a => a.replace(/\s/g, '') === val);
+    if (correct) {
+      inp.classList.add('correct');
+    } else {
+      inp.classList.add('wrong');
+      allCorrect = false;
+      wrongList.push(`${b.label}: <span class='hl'>${b.ans[0]}</span>`);
+    }
+  });
+  const fb = document.getElementById(`r2fb${qi}`);
+  if (allCorrect) {
+    fb.innerHTML = `✅ 완벽해! 모든 빈칸을 맞췄어! 🎉`;
+    fb.className = 'feedback show ok';
+    addScore(15);
+    miniConfetti();
+  } else {
+    fb.innerHTML = `❌ 일부 오답이야!<br>정답: ${wrongList.join(' / ')}`;
+    fb.className = 'feedback show ng';
+    wrongAnswer();
+  }
+  document.querySelector(`#r2-questions .card:nth-child(${qi+1}) .submit-btn`).disabled = true;
+  r2Done++;
+  if (r2Done === R2_TOTAL) {
+    document.getElementById('r2-next').disabled = false;
+  }
+}
+
+// ════════════════════════════════════════════
+// ROUND 3 — 사례 매칭 (드래그 & 드롭) 4문제
+// ════════════════════════════════════════════
+const r3data = [
+  {
+    num: 12,
+    title: "사례 1 — 스쿨존 횡단보도 민원 거절",
+    case: "중학교 앞 스쿨존 통학로에 횡단보도가 없어 사고 위험이 큰데, 구청에 제기한 설치 민원이 정당한 이유 없이 계속 거절당했어요!",
+    question: "침해된 기본권과 구제 기관을 올바르게 연결하세요.",
+    slots: ["침해된 기본권", "구제 기관"],
+    answers: ["안전하게 살 권리 (신체의 자유·생명권)", "국민권익위원회"],
+    pool: ["안전하게 살 권리 (신체의 자유·생명권)", "평등권", "국민권익위원회", "국가인권위원회"],
+    exp: "행정 기관(구청)의 <span class='hl'>잘못된 처분</span>으로 발생한 억울한 고충이므로 <span class='hl'>국민권익위원회</span>에 민원을 제기해. 침해된 기본권은 <span class='hl'>안전하게 살 권리(신체의 자유·생명권)</span>야."
+  },
+  {
+    num: 13,
+    title: "사례 2 — 지적 장애인 탑승 거부",
+    case: "지적 장애인이 부모님과 함께 놀이기구를 타려 했으나 탑승을 거부당했어요! 헌법이 금지한 차별 행위로 억울한 정신적 피해가 생겼어요.",
+    question: "침해된 기본권과 구제 기관을 올바르게 연결하세요.",
+    slots: ["침해된 기본권", "구제 기관"],
+    answers: ["평등권 (차별 금지)", "법원 (민사 소송)"],
+    pool: ["평등권 (차별 금지)", "자유권", "법원 (민사 소송)", "국가인권위원회"],
+    exp: "소장을 제출하고 <span class='hl'>손해 배상을 청구</span>한다고 했으니 <span class='hl'>법원(민사 소송)</span>이야. 차별로 <span class='hl'>평등권</span>이 침해된 사례야."
+  },
+  {
+    num: 14,
+    title: "사례 3 — 주민등록번호 도용 피해",
+    case: "주민등록번호 도용 피해를 보았지만, 현행 법률(주민등록법)에 번호 변경 규정이 아예 없어서 피해를 입고 있어요.",
+    question: "침해된 기본권과 구제 기관을 올바르게 연결하세요.",
+    slots: ["침해된 기본권", "구제 기관"],
+    answers: ["사생활의 자유 (개인 정보 자기 결정권)", "헌법재판소 (헌법 소원 심판)"],
+    pool: ["사생활의 자유 (개인 정보 자기 결정권)", "청구권", "헌법재판소 (헌법 소원 심판)", "국민권익위원회"],
+    exp: "<span class='hl'>법률 자체</span>에 문제가 있어서 <span class='hl'>헌법재판소에 헌법 소원 심판</span>을 청구해. 침해된 기본권은 <span class='hl'>사생활의 자유(개인 정보 자기 결정권)</span>야."
+  },
+  {
+    num: 15,
+    title: "사례 4 — 강제 영어 듣기 학습",
+    case: "매일 점심시간이 끝나기 10분 전, 학교에서 학생들에게 의무적으로 강제 영어 듣기 학습을 시켰어요. 시정 권고를 내려주세요!",
+    question: "침해된 기본권과 구제 기관을 올바르게 연결하세요.",
+    slots: ["침해된 기본권", "구제 기관"],
+    answers: ["자유권 (휴식권·자기 결정권)", "국가인권위원회"],
+    pool: ["자유권 (휴식권·자기 결정권)", "참정권", "국가인권위원회", "법원"],
+    exp: "'시정 <span class='hl'>권고</span>'가 키워드! <span class='hl'>국가인권위원회</span>야. 강제 학습으로 <span class='hl'>자유권(휴식권·자기 결정권)</span>이 침해됐어."
+  }
+];
+
+let dragItem = null;
+let r3results = {};
+
+function buildRound3() {
+  const wrap = document.getElementById('r3-questions');
+  r3data.forEach((item, i) => {
+    // shuffle pool
+    const shuffled = [...item.pool].sort(() => Math.random() - 0.5);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="question-num">문제 ${item.num} / 15</div>
+      <div class="question-text">${item.title}</div>
+      <div class="case-box">${item.case}</div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">아래 카드를 드래그해서 맞는 칸에 놓아봐! 📦</p>
+      <div class="match-area">
+        <div>
+          <div class="match-col-title">📌 선택지 (끌어다 놓기)</div>
+          <div id="r3pool${i}">
+            ${shuffled.map(p => `<div class="match-item" draggable="true" data-val="${p}" ondragstart="dragStart(event)" ontouchstart="touchStart(event,this)">${p}</div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="match-col-title">📥 여기에 놓기</div>
+          ${item.slots.map((s, j) => `
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">${s}</div>
+            <div class="match-slot" id="r3slot${i}_${j}" 
+              ondragover="dragOver(event)" 
+              ondrop="dropItem(event,${i},${j})"
+              ontouchend="touchEnd(event,${i},${j})"
+            ><span class="slot-placeholder" style="color:rgba(255,255,255,0.2);">여기에 드롭</span></div>
+          `).join('')}
+        </div>
+      </div>
+      <button class="submit-btn" onclick="checkR3(${i})" style="margin-top:14px;">확인하기</button>
+      <div class="feedback" id="r3fb${i}"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+// drag & drop
+function dragStart(e) {
+  dragItem = e.target;
+  e.dataTransfer.setData('text/plain', e.target.dataset.val);
+  setTimeout(() => { if(dragItem) dragItem.classList.add('dragging'); }, 0);
+}
+function dragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('over');
+}
+function dropItem(e, qi, si) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('over');
+  const val = e.dataTransfer.getData('text/plain');
+  placeInSlot(qi, si, val);
+  if (dragItem) { dragItem.classList.remove('dragging'); dragItem = null; }
+}
+
+// touch
+let touchEl = null;
+function touchStart(e, el) {
+  touchEl = el;
+}
+function touchEnd(e, qi, si) {
+  if (!touchEl) return;
+  placeInSlot(qi, si, touchEl.dataset.val);
+  touchEl = null;
+}
+
+function placeInSlot(qi, si, val) {
+  const slot = document.getElementById(`r3slot${qi}_${si}`);
+  // return old val to pool
+  const oldVal = slot.dataset.current;
+  if (oldVal) {
+    const pool = document.getElementById(`r3pool${qi}`);
+    const el = document.createElement('div');
+    el.className = 'match-item';
+    el.draggable = true;
+    el.dataset.val = oldVal;
+    el.textContent = oldVal;
+    el.ondragstart = dragStart;
+    pool.appendChild(el);
+  }
+  slot.dataset.current = val;
+  slot.textContent = val;
+  slot.classList.add('filled');
+  // remove from pool
+  const pool = document.getElementById(`r3pool${qi}`);
+  pool.querySelectorAll('.match-item').forEach(el => {
+    if (el.dataset.val === val) el.remove();
+  });
+}
+
+function checkR3(qi) {
+  const item = r3data[qi];
+  let allOk = true;
+  item.answers.forEach((ans, j) => {
+    const slot = document.getElementById(`r3slot${qi}_${j}`);
+    if (slot.dataset.current === ans) {
+      slot.classList.add('correct');
+    } else {
+      slot.classList.add('wrong');
+      allOk = false;
+    }
+  });
+  const fb = document.getElementById(`r3fb${qi}`);
+  if (allOk) {
+    fb.innerHTML = `✅ 정확해! ${item.exp}`;
+    fb.className = 'feedback show ok';
+    addScore(15);
+    miniConfetti();
+  } else {
+    fb.innerHTML = `❌ 오답이 있어! 정답:<br>${item.answers.map((a,j)=>`${item.slots[j]}: <span class='hl'>${a}</span>`).join('<br>')}<br><br>${item.exp}`;
+    fb.className = 'feedback show ng';
+    wrongAnswer();
+  }
+  document.querySelector(`#r3-questions .card:nth-child(${qi+1}) .submit-btn`).disabled = true;
+  r3Done++;
+  if (r3Done === R3_TOTAL) {
+    document.getElementById('r3-next').disabled = false;
+  }
+}
+
+// ════════════════════════════════════════════
+// 라운드 전환
+// ════════════════════════════════════════════
+function startRound2() {
+  document.getElementById('round1').style.display = 'none';
+  document.getElementById('round2').style.display = 'block';
+  document.getElementById('round-label').textContent = '라운드 2';
+  buildRound2();
+  bigConfetti();
+}
+function startRound3() {
+  document.getElementById('round2').style.display = 'none';
+  document.getElementById('round3').style.display = 'block';
+  document.getElementById('round-label').textContent = '라운드 3';
+  buildRound3();
+  bigConfetti();
+}
+function showFinal() {
+  clearInterval(timerInterval);
+  document.getElementById('round3').style.display = 'none';
+  document.getElementById('final-screen').style.display = 'block';
+  const elapsedStr = getElapsedStr();
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  document.getElementById('f-total').textContent = totalScore + '점';
+  document.getElementById('f-time').textContent = `${m}:${String(s).padStart(2,'0')}`;
+  document.getElementById('f-max-combo').textContent = maxCombo;
+  // 등급
+  let emoji = '🏆', title = '인권 마스터!', grade = '완벽한 인권 수호자야! 최고야!';
+  if (totalScore >= 130) { emoji = '🏆'; title = '인권 마스터!'; grade = '만점에 가까운 점수! 완벽한 인권 수호자야!'; }
+  else if (totalScore >= 100) { emoji = '🥇'; title = '인권 챔피언!'; grade = '아주 잘했어! 조금만 더 복습하면 완벽!'; }
+  else if (totalScore >= 70) { emoji = '🥈'; title = '인권 수호자!'; grade = '절반 이상 맞았어! 틀린 문제 다시 풀어봐.'; }
+  else { emoji = '🥉'; title = '인권 탐험가!'; grade = '아직 부족해도 괜찮아! 다시 도전해보자!'; }
+  document.getElementById('final-emoji').textContent = emoji;
+  document.getElementById('final-title').textContent = title;
+  document.getElementById('final-grade').textContent = `${grade} (${totalScore}점 / 150점)`;
+  epicConfetti();
+}
+
+// ════════════════════════════════════════════
+// 구글 폼 제출
+// ════════════════════════════════════════════
+async function submitResult() {
+  const name = document.getElementById('student-name').value.trim();
+  const sid = document.getElementById('student-id').value.trim();
+  if (!name || !sid) { alert('이름과 학번을 모두 입력해줘!'); return; }
+
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  const elapsed = `${Math.floor(sec/60)}분 ${sec%60}초`;
+  const now = new Date().toLocaleString('ko-KR');
+
+  const btn = document.querySelector('.submit-final-btn');
+  btn.disabled = true;
+  btn.textContent = '제출 중...';
+
+  // Apps Script로 JSON POST
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        sid: sid,
+        score: totalScore + '점',
+        time: elapsed,
+        combo: maxCombo + '콤보',
+        date: now
+      })
+    });
+  } catch(e) { /* no-cors — ignore */ }
+
+  btn.style.display = 'none';
+  document.getElementById('submit-done').style.display = 'block';
+  epicConfetti();
+}
+
+// ════════════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════════════
+const canvas = document.getElementById('confetti-canvas');
+const ctx2 = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+let particles = [];
+class Particle {
+  constructor(x, y, big) {
+    this.x = x; this.y = y;
+    this.size = big ? (Math.random()*10+6) : (Math.random()*6+3);
+    this.color = `hsl(${Math.random()*360},90%,65%)`;
+    this.vx = (Math.random()-0.5)*(big?12:6);
+    this.vy = Math.random()*(big?-18:-10)-4;
+    this.gravity = 0.4;
+    this.life = 1;
+    this.decay = Math.random()*0.015+0.008;
+    this.rot = Math.random()*360;
+    this.rotV = (Math.random()-0.5)*8;
+  }
+  update() {
+    this.vy += this.gravity;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.life -= this.decay;
+    this.rot += this.rotV;
+  }
+  draw() {
+    ctx2.save();
+    ctx2.globalAlpha = this.life;
+    ctx2.translate(this.x, this.y);
+    ctx2.rotate(this.rot * Math.PI/180);
+    ctx2.fillStyle = this.color;
+    ctx2.fillRect(-this.size/2, -this.size/4, this.size, this.size/2);
+    ctx2.restore();
+  }
+}
+
+let animId;
+function animateConfetti() {
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => { p.update(); p.draw(); });
+  if (particles.length > 0) animId = requestAnimationFrame(animateConfetti);
+}
+
+function miniConfetti() {
+  const cx = window.innerWidth / 2;
+  for (let i = 0; i < 30; i++) particles.push(new Particle(cx + (Math.random()-0.5)*200, window.innerHeight*0.6, false));
+  cancelAnimationFrame(animId);
+  animateConfetti();
+}
+function bigConfetti() {
+  for (let i = 0; i < 120; i++) particles.push(new Particle(Math.random()*window.innerWidth, window.innerHeight+10, true));
+  cancelAnimationFrame(animId);
+  animateConfetti();
+}
+function epicConfetti() {
+  for (let w = 0; w < 3; w++) {
+    setTimeout(() => {
+      for (let i = 0; i < 200; i++) particles.push(new Particle(Math.random()*window.innerWidth, window.innerHeight*0.5, true));
+      cancelAnimationFrame(animId);
+      animateConfetti();
+    }, w * 600);
+  }
+}
+
+// ── 배경 파티클 ──
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+bgCanvas.width = window.innerWidth;
+bgCanvas.height = window.innerHeight;
+const bgDots = Array.from({length:60}, () => ({
+  x: Math.random()*window.innerWidth,
+  y: Math.random()*window.innerHeight,
+  r: Math.random()*1.5+0.5,
+  vx: (Math.random()-0.5)*0.3,
+  vy: (Math.random()-0.5)*0.3,
+  a: Math.random()*0.5+0.1
+}));
+function drawBg() {
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  bgDots.forEach(d => {
+    d.x += d.vx; d.y += d.vy;
+    if (d.x<0) d.x=bgCanvas.width; if (d.x>bgCanvas.width) d.x=0;
+    if (d.y<0) d.y=bgCanvas.height; if (d.y>bgCanvas.height) d.y=0;
+    bgCtx.beginPath();
+    bgCtx.arc(d.x,d.y,d.r,0,Math.PI*2);
+    bgCtx.fillStyle = `rgba(100,150,255,${d.a})`;
+    bgCtx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// ── 초기화 ──
+buildRound1();
+startTimer();
+</script>
+</body>
+</html>
